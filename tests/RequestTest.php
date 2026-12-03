@@ -142,6 +142,30 @@ final class RequestTest extends TestCase
         self::assertSame($request->getHost(), 'foo.tld');
     }
 
+    public function testHostWithInvalidChars() : void
+    {
+        new Request([
+            'host' => 'foo.com',
+        ]);
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('The value of "host" is not a valid host');
+        new Request([
+            'host' => 'foo.com@bar',
+        ]);
+    }
+
+    public function testInvalidHost() : void
+    {
+        new Request([
+            'host' => 'foo.com:8080',
+        ]);
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('The value of "host" is not a valid host');
+        new Request([
+            'host' => 'foo.com:8080:80',
+        ]);
+    }
+
     public function testHostKeyWithHttpXForwardedHost() : void
     {
         $_SERVER['HTTP_X_FORWARDED_HOST'] = 'foo.tld';

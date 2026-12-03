@@ -45,6 +45,7 @@ trait RequestHost
             throw new LogicException('The "host" and "host_key" configs cannot be set together');
         }
         if (isset($config['host'])) {
+             $this->validateHost($config['host'], 'host');
             $this->host = $config['host'];
             return $this;
         }
@@ -75,6 +76,7 @@ trait RequestHost
         $key = $this->getHostKey();
         if ($key instanceof Closure) {
             $host = $key();
+            $this->validateHost($host, Closure::class);
             $this->host = $host;
             return $this;
         }
@@ -83,8 +85,24 @@ trait RequestHost
             'HTTP_X_FORWARDED_HOST' => $this->getHostFromHttpXForwardedHost(),
             default => $_SERVER[$key]
         };
+        $this->validateHost($host, $key);
         $this->host = $host;
         return $this;
+    }
+
+    protected function validateHost(string $host, string $key) : void
+    {
+        if (\strpbrk($host, '/@#') !== false) {
+            throw new RuntimeException(
+                'The value of "' . $key . '" is not a valid host'
+            );
+        }
+        $url = 'http://' . $host;
+        if (!\filter_var($url, \FILTER_VALIDATE_URL)) {
+            throw new RuntimeException(
+                'The value of "' . $key . '" is not a valid host'
+            );
+        }
     }
 
     /**
