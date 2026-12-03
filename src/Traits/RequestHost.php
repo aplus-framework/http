@@ -11,6 +11,7 @@ namespace Aplus\Http\Traits;
 
 use Closure;
 use InvalidArgumentException;
+use LogicException;
 use RuntimeException;
 use UnexpectedValueException;
 
@@ -27,6 +28,32 @@ trait RequestHost
      * @var array<string>
      */
     protected array $allowedHosts = [];
+
+    /**
+     * Set host with array of configs.
+     *
+     * @param array{
+     *      host?: string,
+     *      host_key?: Closure|string,
+     * } $config
+     *
+     * @return static
+     */
+    protected function setHostWithConfig(array $config) : static
+    {
+        if (isset($config['host'], $config['host_key'])) {
+            throw new LogicException('The "host" and "host_key" configs cannot be set together');
+        }
+        if (isset($config['host'])) {
+            $this->host = $config['host'];
+            return $this;
+        }
+        if (isset($config['host_key'])) {
+            $this->setHostKey($config['host_key']);
+        }
+        $this->setHost();
+        return $this;
+    }
 
     /**
      * Get the host.

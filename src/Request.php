@@ -54,6 +54,7 @@ class Request extends Message implements RequestInterface
      *
      * @param array{
      *      proto_key?: Closure|string,
+     *      host?: string,
      *      host_key?: Closure|string,
      *      allowed_hosts?: array<string>,
      *      ip_key?: Closure|string,
@@ -68,10 +69,7 @@ class Request extends Message implements RequestInterface
             $this->setProtoKey($config['proto_key']);
         }
         $this->setProto();
-        if (isset($config['host_key'])) {
-            $this->setHostKey($config['host_key']);
-        }
-        $this->setHost();
+        $this->setHostWithConfig($config);
         if (isset($config['allowed_hosts'])) {
             $this->setAllowedHosts($config['allowed_hosts']);
         }

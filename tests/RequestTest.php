@@ -14,6 +14,7 @@ use Aplus\Http\Response;
 use Aplus\Http\UploadedFile;
 use Aplus\Http\Url;
 use Aplus\Http\UserAgent;
+use LogicException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -111,6 +112,26 @@ final class RequestTest extends TestCase
     public function testHost() : void
     {
         self::assertSame('domain.tld', $this->request->getHost());
+    }
+
+    public function testHostKeysConflictInConstructor() : void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage(
+            'The "host" and "host_key" configs cannot be set together'
+        );
+        new Request([
+            'host' => 'foo.com',
+            'host_key' => 'HTTP_HOST',
+        ]);
+    }
+
+    public function testSetHostInConstructor() : void
+    {
+        $request = new Request([
+            'host' => 'foo.com',
+        ]);
+        self::assertSame('foo.com', $request->getHost());
     }
 
     public function testHostKeyInConstructor() : void
@@ -281,7 +302,7 @@ final class RequestTest extends TestCase
     {
         $this->request->setFormContentType();
         $this->request->parseBody();
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Parse error: the request body has already been parsed');
         $this->request->parseBody();
     }
@@ -1205,7 +1226,7 @@ final class RequestTest extends TestCase
 
     public function testRedirectDataWithoutSession() : void
     {
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Session must be active to get redirect data');
         $this->request->getRedirectData();
     }
