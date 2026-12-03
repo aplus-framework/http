@@ -191,7 +191,7 @@ trait RequestHost
             return $this;
         }
         if (!\in_array($this->getHost(), $allowedHosts, true)) {
-            throw new UnexpectedValueException('Invalid Host: ' . $this->getHost());
+            throw new UnexpectedValueException('Host not allowed: ' . $this->getHost());
         }
         $this->allowedHosts = $allowedHosts;
         return $this;

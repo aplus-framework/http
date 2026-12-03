@@ -244,10 +244,10 @@ final class RequestTest extends TestCase
         self::assertSame([], $request->getAllowedHosts());
     }
 
-    public function testInvalidHost() : void
+    public function testHostNotAllowed() : void
     {
         $this->expectException(\UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid Host: domain.tld');
+        $this->expectExceptionMessage('Host not allowed: domain.tld');
         $this->request = new RequestMock([
             'allowed_hosts' => [
                 'other.tld',
