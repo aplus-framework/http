@@ -90,7 +90,7 @@ trait RequestProto
     {
         if (!\in_array($proto, ['http', 'https'], true)) {
             throw new RuntimeException(
-                "The value of {$key} is not a valid proto"
+                'The value of "' . $key . '" is not a valid proto'
             );
         }
     }

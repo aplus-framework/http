@@ -1032,7 +1032,7 @@ final class RequestTest extends TestCase
     {
         $_SERVER['HTTP_FORWARDED'] = 'proto="fooBar", for=192.0.2.43';
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The value of HTTP_FORWARDED is not a valid proto');
+        $this->expectExceptionMessage('The value of "HTTP_FORWARDED" is not a valid proto');
         new Request(['proto_key' => 'HTTP_FORWARDED']);
     }
 
@@ -1060,7 +1060,7 @@ final class RequestTest extends TestCase
     public function testProtoKeyWithClosureAndException() : void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The value of Closure is not a valid proto');
+        $this->expectExceptionMessage('The value of "Closure" is not a valid proto');
         new Request(['proto_key' => static function () {
             return 'foo';
         }]);
