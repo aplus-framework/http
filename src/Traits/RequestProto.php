@@ -11,6 +11,7 @@ namespace Aplus\Http\Traits;
 
 use Closure;
 use InvalidArgumentException;
+use LogicException;
 use RuntimeException;
 
 /**
@@ -22,6 +23,32 @@ trait RequestProto
 {
     protected Closure | string $protoKey = 'HTTPS';
     protected string $proto;
+
+    /**
+     * Set proto with array of configs.
+     *
+     * @param array{
+     *      proto?: string,
+     *      proto_key?: Closure|string,
+     * } $config
+     *
+     * @return static
+     */
+    protected function setProtoWithConfig(array $config) : static
+    {
+        if (isset($config['proto'], $config['proto_key'])) {
+            throw new LogicException('The "proto" and "proto_key" configs cannot be set together');
+        }
+        if (isset($config['proto'])) {
+            $this->proto = $config['proto'];
+            return $this;
+        }
+        if (isset($config['proto_key'])) {
+            $this->setProtoKey($config['proto_key']);
+        }
+        $this->setProto();
+        return $this;
+    }
 
     /**
      * Get the proto.

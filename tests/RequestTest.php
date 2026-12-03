@@ -920,6 +920,26 @@ final class RequestTest extends TestCase
         self::assertSame('http', $this->request->getProto());
     }
 
+    public function testProtoKeysConflictInConstructor() : void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage(
+            'The "proto" and "proto_key" configs cannot be set together'
+        );
+        new Request([
+            'proto' => 'http',
+            'proto_key' => 'HTTPS',
+        ]);
+    }
+
+    public function testSetProtoInConstructor() : void
+    {
+        $request = new Request([
+            'proto' => 'https',
+        ]);
+        self::assertSame('https', $request->getProto());
+    }
+
     public function testProtoWithHttpsWithoutProtoKey() : void
     {
         $_SERVER['HTTPS'] = 'on';
