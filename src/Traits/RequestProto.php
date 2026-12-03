@@ -40,6 +40,7 @@ trait RequestProto
             throw new LogicException('The "proto" and "proto_key" configs cannot be set together');
         }
         if (isset($config['proto'])) {
+            $this->validateProto($config['proto'], 'proto');
             $this->proto = $config['proto'];
             return $this;
         }

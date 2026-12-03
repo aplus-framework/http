@@ -940,6 +940,17 @@ final class RequestTest extends TestCase
         self::assertSame('https', $request->getProto());
     }
 
+    public function testSetInvalidProtoInConstructor() : void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage(
+            'The value of "proto" is not a valid proto'
+        );
+        new Request([
+            'proto' => 'httpss',
+        ]);
+    }
+
     public function testProtoWithHttpsWithoutProtoKey() : void
     {
         $_SERVER['HTTPS'] = 'on';
