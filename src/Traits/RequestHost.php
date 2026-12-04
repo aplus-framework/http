@@ -92,7 +92,7 @@ trait RequestHost
 
     protected function validateHost(string $host, string $key) : void
     {
-        if (\strpbrk($host, '/@#') !== false) {
+        if (\strpbrk($host, '/@?#') !== false) {
             throw new RuntimeException(
                 'The value of "' . $key . '" is not a valid host'
             );
