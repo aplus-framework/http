@@ -204,7 +204,8 @@ class Request extends Message implements RequestInterface
         $this->setProtocol($_SERVER['SERVER_PROTOCOL']);
         $this->setMethod($_SERVER['REQUEST_METHOD']);
         $url = $this->isSecure() ? 'https' : 'http';
-        $url .= '://' . $_SERVER['HTTP_HOST'];
+        // The Host header is optional in HTTP/1.0: fall back to the server name
+        $url .= '://' . ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '');
         $url .= $_SERVER['REQUEST_URI'];
         $this->setUrl($url);
         $this->setHost($this->getUrl()->getHost());
