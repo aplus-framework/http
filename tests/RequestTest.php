@@ -106,6 +106,52 @@ final class RequestTest extends TestCase
         ]);
     }
 
+    /**
+     * HTTP/1.0 allows a request without Host header.
+     *
+     * @runInSeparateProcess
+     */
+    public function testHostHeaderMissing() : void
+    {
+        unset(RequestMock::$input[\INPUT_SERVER]['HTTP_HOST']);
+        RequestMock::setInput(\INPUT_SERVER, [
+            'SERVER_PROTOCOL' => 'HTTP/1.0',
+        ]);
+        $request = new RequestMock();
+        self::assertSame('domain.tld', $request->getHost());
+        self::assertSame(
+            'http://domain.tld/blog/posts?order_by=title&order=asc',
+            $request->getUrl()->toString()
+        );
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testHostHeaderMissingWithAllowedHosts() : void
+    {
+        unset(RequestMock::$input[\INPUT_SERVER]['HTTP_HOST']);
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('Invalid Host: ');
+        new RequestMock([
+            'domain.tld',
+        ]);
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testHostHeaderAndServerNameMissing() : void
+    {
+        unset(
+            RequestMock::$input[\INPUT_SERVER]['HTTP_HOST'],
+            RequestMock::$input[\INPUT_SERVER]['SERVER_NAME']
+        );
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid URL: http:///blog/posts?order_by=title&order=asc');
+        new RequestMock();
+    }
+
     public function testAccept() : void
     {
         self::assertSame([
