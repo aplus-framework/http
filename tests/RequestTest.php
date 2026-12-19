@@ -106,6 +106,97 @@ final class RequestTest extends TestCase
         ]);
     }
 
+    /**
+     * HTTP/1.0 allows a request without Host header.
+     *
+     * @runInSeparateProcess
+     */
+    public function testHostHeaderMissing() : void
+    {
+        unset(RequestMock::$input[\INPUT_SERVER]['HTTP_HOST']);
+        RequestMock::setInput(\INPUT_SERVER, [
+            'SERVER_PROTOCOL' => 'HTTP/1.0',
+        ]);
+        $request = new RequestMock();
+        self::assertSame('domain.tld', $request->getHost());
+        self::assertSame(
+            'http://domain.tld/blog/posts?order_by=title&order=asc',
+            $request->getUrl()->toString()
+        );
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testHostHeaderMissingWithAllowedHosts() : void
+    {
+        unset(RequestMock::$input[\INPUT_SERVER]['HTTP_HOST']);
+        $request = new RequestMock([
+            'domain.tld',
+        ]);
+        self::assertSame('domain.tld', $request->getHost());
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testHostHeaderMissingWithInvalidHost() : void
+    {
+        unset(RequestMock::$input[\INPUT_SERVER]['HTTP_HOST']);
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('Invalid Host: domain.tld');
+        new RequestMock([
+            'other.tld',
+        ]);
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testHostHeaderMissingWithServerPort() : void
+    {
+        unset(RequestMock::$input[\INPUT_SERVER]['HTTP_HOST']);
+        RequestMock::setInput(\INPUT_SERVER, [
+            'SERVER_PORT' => 8080,
+        ]);
+        $request = new RequestMock();
+        self::assertSame('domain.tld', $request->getHost());
+        self::assertSame(
+            'http://domain.tld:8080/blog/posts?order_by=title&order=asc',
+            $request->getUrl()->toString()
+        );
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testHostHeaderAndServerPortMissing() : void
+    {
+        unset(
+            RequestMock::$input[\INPUT_SERVER]['HTTP_HOST'],
+            RequestMock::$input[\INPUT_SERVER]['SERVER_PORT']
+        );
+        $request = new RequestMock();
+        self::assertSame(
+            'http://domain.tld/blog/posts?order_by=title&order=asc',
+            $request->getUrl()->toString()
+        );
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testHostHeaderAndServerNameMissing() : void
+    {
+        unset(
+            RequestMock::$input[\INPUT_SERVER]['HTTP_HOST'],
+            RequestMock::$input[\INPUT_SERVER]['SERVER_NAME']
+        );
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Unable to detect the Host');
+        new RequestMock();
+    }
+
     public function testAccept() : void
     {
         self::assertSame([

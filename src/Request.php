@@ -16,6 +16,7 @@ use JetBrains\PhpStorm\ArrayShape;
 use JetBrains\PhpStorm\Pure;
 use LogicException;
 use Override;
+use RuntimeException;
 use stdClass;
 use UnexpectedValueException;
 
@@ -193,7 +194,7 @@ class Request extends Message implements RequestInterface
      */
     protected function validateHost(array $allowedHosts) : void
     {
-        $host = $_SERVER['HTTP_HOST'] ?? null;
+        $host = $this->detectHost();
         if (!\in_array($host, $allowedHosts, true)) {
             throw new UnexpectedValueException('Invalid Host: ' . $host);
         }
@@ -204,10 +205,35 @@ class Request extends Message implements RequestInterface
         $this->setProtocol($_SERVER['SERVER_PROTOCOL']);
         $this->setMethod($_SERVER['REQUEST_METHOD']);
         $url = $this->isSecure() ? 'https' : 'http';
-        $url .= '://' . $_SERVER['HTTP_HOST'];
+        $url .= '://' . $this->detectHost();
         $url .= $_SERVER['REQUEST_URI'];
         $this->setUrl($url);
         $this->setHost($this->getUrl()->getHost());
+    }
+
+    /**
+     * Detect the Host from the Host header, or from the server name when the
+     * header is missing (it is optional in HTTP/1.0).
+     *
+     * @throws RuntimeException if neither is available
+     *
+     * @return string
+     */
+    protected function detectHost() : string
+    {
+        if (isset($_SERVER['HTTP_HOST'])) {
+            return $_SERVER['HTTP_HOST'];
+        }
+        if (isset($_SERVER['SERVER_NAME'])) {
+            $host = $_SERVER['SERVER_NAME'];
+            if (isset($_SERVER['SERVER_PORT'])
+                && !\in_array($_SERVER['SERVER_PORT'], [80, 443])
+            ) {
+                $host .= ':' . $_SERVER['SERVER_PORT'];
+            }
+            return $host;
+        }
+        throw new RuntimeException('Unable to detect the Host');
     }
 
     public function getHeader(string $name) : ?string
